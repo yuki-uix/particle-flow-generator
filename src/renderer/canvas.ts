@@ -1,4 +1,5 @@
 import type { FlowConfig, Particle, Portal, SpaceConfig } from "../core/types";
+import type { FlowField } from "../core/flowField";
 
 // ─── drawSpace ───────────────────────────────────────────────────────────────
 
@@ -179,6 +180,58 @@ export function drawParticles(
     ctx.beginPath();
     ctx.arc(particle.x, particle.y, particleRadius, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// ─── drawFlowField ───────────────────────────────────────────────────────────
+
+/**
+ * Overlay a semi-transparent arrow per grid cell showing the BFS flow direction.
+ * Only renders when `cfg.showFlowField` is true.
+ *
+ * Drawing order: call this AFTER drawSpace and BEFORE drawParticles so arrows
+ * appear beneath particles.
+ */
+export function drawFlowField(
+  ctx: CanvasRenderingContext2D,
+  field: FlowField,
+  space: SpaceConfig,
+  cfg: FlowConfig,
+): void {
+  if (!cfg.showFlowField) return;
+
+  const rows = field.length;
+  const cols = field[0]?.length ?? 1;
+  const cellW = space.width / cols;
+  const cellH = space.height / rows;
+
+  ctx.save();
+  ctx.translate(space.offsetX, space.offsetY);
+  ctx.strokeStyle = cfg.strokeColor;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.3;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const { vx, vy } = field[r][c]!;
+      const cx = c * cellW + cellW / 2;
+      const cy = r * cellH + cellH / 2;
+      const ex = cx + vx * cellW * 0.4;
+      const ey = cy + vy * cellH * 0.4;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Small dot at the arrow tip
+      ctx.fillStyle = cfg.strokeColor;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   ctx.restore();

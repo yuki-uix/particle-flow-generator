@@ -192,11 +192,17 @@ function updateWander(
   // Sample the pre-built flow field for the base direction at this cell.
   const cell = sampleFlowField(flowField, p.x, p.y, cfg.spaceWidth, cfg.spaceHeight);
 
-  // particleNoiseStrength is treated as a fraction of speed so the perturbation
-  // remains proportionally visible regardless of the configured speed range.
-  const noiseFrac = cfg.particleNoiseStrength ?? 0.06;
-  const vx = cell.vx * speed + (Math.random() - 0.5) * noiseFrac * speed;
-  const vy = cell.vy * speed + (Math.random() - 0.5) * noiseFrac * speed;
+  // particleNoiseStrength is a fraction of speed: each frame we add a random
+  // offset vector with magnitude up to that fraction, sampled uniformly in a
+  // disk (stronger angular spread than independent per-axis noise).
+  const noiseFrac = cfg.particleNoiseStrength ?? 0.14;
+  const rMax = noiseFrac * speed;
+  const r = rMax * Math.sqrt(Math.random());
+  const theta = Math.random() * Math.PI * 2;
+  const jx = Math.cos(theta) * r;
+  const jy = Math.sin(theta) * r;
+  const vx = cell.vx * speed + jx;
+  const vy = cell.vy * speed + jy;
 
   // turnFrames is no longer used to steer in wander (flow field is sampled every
   // frame), but we preserve the field in particle state for exit phase use.

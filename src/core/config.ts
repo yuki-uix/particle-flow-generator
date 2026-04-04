@@ -74,8 +74,9 @@ export const DEFAULT_FLOW_CONFIG: Readonly<FlowConfig> = {
 
   // Flow field
   fieldResolution: 20,
-  fieldNoiseStrength: 0.45,
-  particleNoiseStrength: 0.06,
+  fieldNoiseStrength: 0.62,
+  particleNoiseStrength: 0.14,
+  showFlowField: false,
 };
 
 // ─── Merge helper ─────────────────────────────────────────────────────────────

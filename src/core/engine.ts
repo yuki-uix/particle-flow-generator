@@ -148,6 +148,10 @@ export class Engine {
     return this.cfg;
   }
 
+  getFlowField(): FlowField {
+    return this.flowField;
+  }
+
   get isRunning(): boolean {
     return this.running;
   }
@@ -172,7 +176,9 @@ export class Engine {
       cfg.spaceWidth,
       cfg.spaceHeight,
       exits,
-      cfg.fieldNoiseStrength ?? 0.45,
+      space.walls,
+      cfg.fieldNoiseStrength ?? 0.62,
+      cfg.particleRadius + cfg.wallMargin,
     );
   }
 

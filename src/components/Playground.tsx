@@ -475,7 +475,7 @@ export function Playground() {
               />
               <NumberField
                 label="Field Noise"
-                value={config.fieldNoiseStrength ?? 0.45}
+                value={config.fieldNoiseStrength ?? 0.62}
                 min={0}
                 max={1.2}
                 step={0.05}
@@ -483,11 +483,16 @@ export function Playground() {
               />
               <NumberField
                 label="Particle Noise"
-                value={config.particleNoiseStrength ?? 0.06}
+                value={config.particleNoiseStrength ?? 0.14}
                 min={0}
                 max={0.3}
                 step={0.01}
                 onChange={v => set('particleNoiseStrength', v)}
+              />
+              <BoolField
+                label="Show Flow Field"
+                value={config.showFlowField ?? false}
+                onChange={v => set('showFlowField', v)}
               />
             </Section>
           </div>

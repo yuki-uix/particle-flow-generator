@@ -150,10 +150,12 @@ export interface FlowConfig {
   // ── Flow field ────────────────────────────────────────────────────────────
   /** Flow field grid resolution (cells per row/column). Lower = smoother. Default 20. */
   fieldResolution?: number;
-  /** Angular noise added to each cell's base direction (radians). 0 = straight to exit, 1.2 = strong curve. Default 0.45. */
+  /** Angular noise added to each cell's base direction (radians). 0 = straight to exit, 1.2 = strong curve. Default 0.62. */
   fieldNoiseStrength?: number;
-  /** Per-particle random perturbation layered on top of the sampled field vector, as a fraction of speed. Default 0.06. */
+  /** Per-particle random perturbation: each frame, a random offset up to this fraction of speed (uniform in a disk). Default 0.14. */
   particleNoiseStrength?: number;
+  /** When true, draw a semi-transparent arrow per grid cell showing the flow direction. Default false. */
+  showFlowField?: boolean;
 }
 
 // ─── Public controls ──────────────────────────────────────────────────────────

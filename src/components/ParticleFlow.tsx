@@ -4,7 +4,7 @@ import { mergeFlowConfig } from '../core/config';
 import { Engine } from '../core/engine';
 import type { FlowConfig, FlowControls } from '../core/types';
 import { exportGif } from '../export/gifExporter';
-import { drawParticles, drawSpace } from '../renderer/canvas';
+import { drawFlowField, drawParticles, drawSpace } from '../renderer/canvas';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -65,8 +65,8 @@ export function ParticleFlow({
 
   // Keep draw functions in refs so HMR module updates are picked up
   // by the running RAF loop without re-creating the engine.
-  const drawRef = useRef({ drawSpace, drawParticles });
-  drawRef.current = { drawSpace, drawParticles };
+  const drawRef = useRef({ drawSpace, drawFlowField, drawParticles });
+  drawRef.current = { drawSpace, drawFlowField, drawParticles };
 
   // Keep onReady in a ref so the engine-setup effect never re-runs just
   // because the caller re-renders with a new callback reference.
@@ -105,9 +105,11 @@ export function ParticleFlow({
     engineRef.current = engine;
 
     engine.start((particles, space) => {
+      const cfg = configRef.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawRef.current.drawSpace(ctx, space, configRef.current);
-      drawRef.current.drawParticles(ctx, particles, configRef.current);
+      drawRef.current.drawSpace(ctx, space, cfg);
+      drawRef.current.drawFlowField(ctx, engineRef.current!.getFlowField(), space, cfg);
+      drawRef.current.drawParticles(ctx, particles, cfg);
     });
 
     const controls: FlowControls = {

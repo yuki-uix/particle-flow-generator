@@ -1,1 +1,1 @@
-export { drawSpace, drawParticles } from './canvas';
+export { drawSpace, drawParticles, drawFlowField } from './canvas';
