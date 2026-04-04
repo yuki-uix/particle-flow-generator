@@ -1,6 +1,7 @@
 import type { FlowConfig, Particle, Portal, SpaceConfig } from "./types";
 import { randInt, randRange } from "./utils";
 import { inWall, nearPortal, portalSpawnPoint, tryMove } from "./space";
+import { sampleFlowField, type FlowField } from "./flowField";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -183,17 +184,23 @@ function updateWander(
   p: Particle,
   cfg: FlowConfig,
   space: SpaceConfig,
+  flowField: FlowField,
 ): Particle {
-  let { vx, vy } = p;
-  let turnFrames = p.turnFrames - 1;
+  // Derive current speed from existing velocity so acceleration is preserved.
+  const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || cfg.speedMin;
 
-  if (turnFrames <= 0) {
-    const speed = Math.sqrt(vx * vx + vy * vy);
-    const dir = biasedDirection(p.x, p.y, speed, cfg.flowBias, space, p.entryPortal, cfg);
-    vx = dir.vx;
-    vy = dir.vy;
-    turnFrames = randInt(cfg.turnIntervalMin, cfg.turnIntervalMax);
-  }
+  // Sample the pre-built flow field for the base direction at this cell.
+  const cell = sampleFlowField(flowField, p.x, p.y, cfg.spaceWidth, cfg.spaceHeight);
+
+  // particleNoiseStrength is treated as a fraction of speed so the perturbation
+  // remains proportionally visible regardless of the configured speed range.
+  const noiseFrac = cfg.particleNoiseStrength ?? 0.06;
+  const vx = cell.vx * speed + (Math.random() - 0.5) * noiseFrac * speed;
+  const vy = cell.vy * speed + (Math.random() - 0.5) * noiseFrac * speed;
+
+  // turnFrames is no longer used to steer in wander (flow field is sampled every
+  // frame), but we preserve the field in particle state for exit phase use.
+  const turnFrames = p.turnFrames;
 
   // Natural exit: if wander time exceeded, check whether the particle's
   // current movement would cross any exit portal — let it leave naturally
@@ -389,6 +396,7 @@ export function updateParticle(
   p: Particle,
   cfg: FlowConfig,
   space: SpaceConfig,
+  flowField: FlowField,
 ): Particle {
   // Distance-based trail sampling: only record a new point when the particle
   // has moved far enough from the last recorded position.  This keeps dots
@@ -419,7 +427,7 @@ export function updateParticle(
       next = updateEnter(withTrail, cfg, space);
       break;
     case "wander":
-      next = updateWander(withTrail, cfg, space);
+      next = updateWander(withTrail, cfg, space, flowField);
       break;
     case "exit":
       next = updateExit(withTrail, cfg, space);

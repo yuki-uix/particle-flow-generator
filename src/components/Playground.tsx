@@ -462,6 +462,34 @@ export function Playground() {
                 onChange={v => set('wallMargin', v)}
               />
             </Section>
+
+            {/* Flow Field */}
+            <Section title="Flow Field">
+              <NumberField
+                label="Field Resolution"
+                value={config.fieldResolution ?? 20}
+                min={10}
+                max={40}
+                step={5}
+                onChange={v => set('fieldResolution', v)}
+              />
+              <NumberField
+                label="Field Noise"
+                value={config.fieldNoiseStrength ?? 0.45}
+                min={0}
+                max={1.2}
+                step={0.05}
+                onChange={v => set('fieldNoiseStrength', v)}
+              />
+              <NumberField
+                label="Particle Noise"
+                value={config.particleNoiseStrength ?? 0.06}
+                min={0}
+                max={0.3}
+                step={0.01}
+                onChange={v => set('particleNoiseStrength', v)}
+              />
+            </Section>
           </div>
         </aside>
 

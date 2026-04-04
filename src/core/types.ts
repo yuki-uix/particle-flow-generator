@@ -146,6 +146,14 @@ export interface FlowConfig {
    * 0 = fully random (Brownian), 1 = always toward exit. Recommended: 0.3–0.5.
    */
   flowBias: number;
+
+  // ── Flow field ────────────────────────────────────────────────────────────
+  /** Flow field grid resolution (cells per row/column). Lower = smoother. Default 20. */
+  fieldResolution?: number;
+  /** Angular noise added to each cell's base direction (radians). 0 = straight to exit, 1.2 = strong curve. Default 0.45. */
+  fieldNoiseStrength?: number;
+  /** Per-particle random perturbation layered on top of the sampled field vector, as a fraction of speed. Default 0.06. */
+  particleNoiseStrength?: number;
 }
 
 // ─── Public controls ──────────────────────────────────────────────────────────

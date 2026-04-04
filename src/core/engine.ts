@@ -1,6 +1,7 @@
 import type { FlowConfig, Particle, Portal, SpaceConfig } from './types';
 import { buildSpaceConfig } from './space';
 import { spawnParticle, updateParticle } from './particle';
+import { buildFlowField, type FlowField } from './flowField';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -28,6 +29,7 @@ export class Engine {
   private cfg: FlowConfig;
   private space: SpaceConfig;
   private particles: Particle[];
+  private flowField: FlowField;
 
   /**
    * Countdown to next spawn.  Initialised to 1 so the first particle
@@ -42,6 +44,7 @@ export class Engine {
   constructor(cfg: FlowConfig) {
     this.cfg = cfg;
     this.space = buildSpaceConfig(cfg);
+    this.flowField = this._buildField(cfg, this.space);
     this.particles = [];
     this.spawnCounter = 1;
     this.running = false;
@@ -97,6 +100,7 @@ export class Engine {
   updateConfig(cfg: FlowConfig): void {
     this.cfg = cfg;
     this.space = buildSpaceConfig(cfg);
+    this.flowField = this._buildField(cfg, this.space);
     if (this.particles.length > cfg.numParticles) {
       this.particles = this.particles.slice(0, cfg.numParticles);
     }
@@ -124,7 +128,7 @@ export class Engine {
     }
 
     // ── Update ───────────────────────────────────────────────────────────────
-    this.particles = this.particles.map((p) => updateParticle(p, cfg, space));
+    this.particles = this.particles.map((p) => updateParticle(p, cfg, space, this.flowField));
 
     // ── Notify ───────────────────────────────────────────────────────────────
     this.onTick?.(this.particles, space);
@@ -154,6 +158,22 @@ export class Engine {
     if (!this.running) return;
     this.tick();
     this.rafId = requestAnimationFrame(() => this._loop());
+  }
+
+  /** Build (or rebuild) the flow field from the current config and space. */
+  private _buildField(cfg: FlowConfig, space: SpaceConfig): FlowField {
+    const res = cfg.fieldResolution ?? 20;
+    const exits = cfg.entryAllowsExit
+      ? [...space.exits, ...space.entries]
+      : space.exits;
+    return buildFlowField(
+      res,
+      res,
+      cfg.spaceWidth,
+      cfg.spaceHeight,
+      exits,
+      cfg.fieldNoiseStrength ?? 0.45,
+    );
   }
 
   /**

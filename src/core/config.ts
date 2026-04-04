@@ -71,6 +71,11 @@ export const DEFAULT_FLOW_CONFIG: Readonly<FlowConfig> = {
   entryAllowsExit: false,
   wallMargin: 10,
   flowBias: 0.4,
+
+  // Flow field
+  fieldResolution: 20,
+  fieldNoiseStrength: 0.45,
+  particleNoiseStrength: 0.06,
 };
 
 // ─── Merge helper ─────────────────────────────────────────────────────────────
